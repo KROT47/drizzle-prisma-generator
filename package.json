@@ -1,22 +1,23 @@
 {
   "name": "@metamorph/drizzle-prisma-generator",
   "author": "Drizzle Team",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "Generate Drizzle schema from Prisma schema",
   "scripts": {
     "run": "pnpm run build && cd ../prisma-testbench && npx prisma generate dev && code ./src/db/schema.ts",
     "build": "pnpm tsx scripts/build.ts",
     "b": "pnpm build",
     "publish:npm": "pnpm build && cd dist && npm publish --access=public",
-    "test": "vitest run",
+    "test": "pnpm build && node --test tests/*.test.cjs",
     "lint": "dprint check --list-different"
   },
   "license": "Apache-2.0",
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.15.3",
+    "@metamorph/drizzle-orm": "0.39.5",
     "@types/node": "^20.12.7",
     "dprint": "^0.45.1",
-    "prisma": "^5.12.1",
+    "prisma": "^5.17.0",
     "tsup": "^8.0.2",
     "tsx": "^4.7.2",
     "typescript": "^5.4.5",

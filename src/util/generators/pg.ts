@@ -591,18 +591,18 @@ export const generatePgSchema = (options: GeneratorOptions) => {
         pgImports.add('index');
         const indexName =
           dbName ??
-          (fields[0]?.name
-            ? `${tableDbName}_${fields[0].name}_idx`
+          (fields.length
+            ? `${tableDbName}_${fields.map(({ name }) => name).join('_')}_idx`
             : undefined);
         if (!indexName) return '';
         drizzleImports.add('sql');
-        return `\t${indexName}: index('${indexName}')${fields
+        const columns = fields
           .map(
             ({ name, operatorClass }) =>
-              `.using('${algorithm.toLowerCase()}', 
-            sql\`"${name}"${operatorClass ? ` ${operatorClass}` : ''}\`)`
+              `sql\`"${name}"${operatorClass ? ` ${operatorClass}` : ''}\``
           )
-          .join('')}`;
+          .join(', ');
+        return `\t${indexName}: index('${indexName}').using('${algorithm.toLowerCase()}', ${columns})`;
       });
 
     if (schemaTable.uniqueIndexes.length) {
