@@ -6,6 +6,7 @@ import {
   GeneratorError,
   type GeneratorOptions,
 } from '@prisma/generator-helper';
+import { packages } from './constants';
 
 const mySqlImports = new Set<string>(['mysqlTable']);
 const drizzleImports = new Set<string>([]);
@@ -311,14 +312,14 @@ export const generateMySqlSchema = (options: GeneratorOptions) => {
     a.localeCompare(b)
   );
   const drizzleImportsStr = drizzleImportsArr.length
-    ? `import { ${drizzleImportsArr.join(', ')} } from 'drizzle-orm'`
+    ? `import { ${drizzleImportsArr.join(', ')} } from '${packages.drizzleOrm}'`
     : undefined;
 
   const mySqlImportsArr = Array.from(mySqlImports.values()).sort((a, b) =>
     a.localeCompare(b)
   );
   const mySqlImportsStr = mySqlImportsArr.length
-    ? `import { ${mySqlImportsArr.join(', ')} } from 'drizzle-orm/mysql-core'`
+    ? `import { ${mySqlImportsArr.join(', ')} } from '${packages.mysqlCore}'`
     : undefined;
 
   let importsStr: string | undefined = [drizzleImportsStr, mySqlImportsStr]

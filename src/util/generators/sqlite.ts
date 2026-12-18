@@ -6,6 +6,7 @@ import {
   GeneratorError,
   type GeneratorOptions,
 } from '@prisma/generator-helper';
+import { packages } from './constants';
 
 const sqliteImports = new Set<string>(['sqliteTable']);
 const drizzleImports = new Set<string>([]);
@@ -286,14 +287,14 @@ export const generateSQLiteSchema = (options: GeneratorOptions) => {
     a.localeCompare(b)
   );
   const drizzleImportsStr = drizzleImportsArr.length
-    ? `import { ${drizzleImportsArr.join(', ')} } from 'drizzle-orm'`
+    ? `import { ${drizzleImportsArr.join(', ')} } from '${packages.drizzleOrm}'`
     : undefined;
 
   const sqliteImportsArr = Array.from(sqliteImports.values()).sort((a, b) =>
     a.localeCompare(b)
   );
   const sqliteImportsStr = sqliteImportsArr.length
-    ? `import { ${sqliteImportsArr.join(', ')} } from 'drizzle-orm/sqlite-core'`
+    ? `import { ${sqliteImportsArr.join(', ')} } from '${packages.sqliteCore}'`
     : undefined;
 
   let importsStr: string | undefined = [drizzleImportsStr, sqliteImportsStr]

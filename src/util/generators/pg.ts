@@ -12,6 +12,7 @@ import {
   GeneratorError,
   type GeneratorOptions,
 } from '@prisma/generator-helper';
+import { packages } from './constants';
 import {
   FileToGenerate,
   getAllTemplatesFromConfig,
@@ -68,6 +69,7 @@ function registerHstoreFn() {
 
 let typeImportsPath: string | undefined;
 const pgImports = new Set<string>();
+const pgTypeImports = new Set<string>();
 const drizzleImports = new Set<string>();
 const constants = new Map<string, string>();
 pgImports.add('pgTable');
@@ -697,7 +699,7 @@ export const generatePgSchema = (options: GeneratorOptions) => {
     );
 
     if (!relFields.length) continue;
-    pgImports.add('AnyPgColumn');
+    pgTypeImports.add('AnyPgColumn');
     drizzleImports.add('relations');
 
     const relationArgs = new Set<string>();
@@ -734,19 +736,28 @@ export const generatePgSchema = (options: GeneratorOptions) => {
     a.localeCompare(b)
   );
   const drizzleImportsStr = drizzleImportsArr.length
-    ? `import { ${drizzleImportsArr.join(', ')} } from '@metamorph/drizzle-orm'`
+    ? `import { ${drizzleImportsArr.join(', ')} } from '${packages.drizzleOrm}'`
     : undefined;
 
   const pgImportsArr = Array.from(pgImports.values()).sort((a, b) =>
     a.localeCompare(b)
   );
   const pgImportsStr = pgImportsArr.length
-    ? `import { ${pgImportsArr.join(
-        ', '
-      )} } from '@metamorph/drizzle-orm/pg-core'`
+    ? `import { ${pgImportsArr.join(', ')} } from '${packages.pgCore}'`
     : undefined;
 
-  let importsStr: string | undefined = [drizzleImportsStr, pgImportsStr]
+  const pgTypeImportsArr = Array.from(pgTypeImports.values()).sort((a, b) =>
+    a.localeCompare(b)
+  );
+  const pgTypeImportsStr = pgTypeImportsArr.length
+    ? `import type { ${pgTypeImportsArr.join(', ')} } from '${packages.pgCore}'`
+    : undefined;
+
+  let importsStr: string | undefined = [
+    drizzleImportsStr,
+    pgImportsStr,
+    pgTypeImportsStr,
+  ]
     .filter((e) => e !== undefined)
     .join('\n');
   if (!importsStr.length) importsStr = undefined;
